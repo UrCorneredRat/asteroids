@@ -1,5 +1,6 @@
 import pygame; from constants import *; from logger import log_state, log_event;
-from player import *;from asteroidfield import *; import sys; from asteroid import *
+from player import *;from asteroidfield import *; import sys; from asteroid import *;
+from shot import *
 
 def main():
     dt: float = 0.0
@@ -7,6 +8,7 @@ def main():
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH}\nScreen height: {SCREEN_HEIGHT}")
@@ -14,23 +16,29 @@ def main():
     Player.containers = (drawable,updatable)
     Asteroid.containers = (asteroids, updatable, drawable)
     AsteroidField.containers = updatable
+    Shot.containers = (shots,drawable,updatable)
     #updatable.update(dt)   
 
     player = Player(SCREEN_WIDTH / 2,SCREEN_HEIGHT / 2)
-    asteroidfield = AsteroidField()
+    AsteroidField()
 
     while True:
         log_state()
         for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return
-        updatable.update(dt)
         for asteroid_member in asteroids:
-             if asteroid_member.collides_with(player):
+            if asteroid_member.collides_with(player):
                 log_event("player_hit")
                 print("Game over!")
                 sys.exit()
-                
+            for shots_member in shots:
+                if asteroid_member.collides_with(shots_member):
+                    log_event("asteroid_shot")
+                    shots_member.kill()
+                    asteroid_member.split()
+
+        updatable.update(dt)               
         screen.fill("black")
         for member in drawable:
             member.draw(screen)
